@@ -27,7 +27,7 @@ export OILPRICEAPI_KEY=your_key_here
 | `get_fuel_surcharge(carrier, mode, service_level, history, include_receipt=True)` | `GET /v1/fuel-surcharge[/parcel][/{carrier}/{latest\|history}]` with signed receipt |
 | `verify_price_signature(raw_body, headers, jwks, jwks_url)` | Offline / JWKS Ed25519 signature verification (`https://api.oilpriceapi.com/.well-known/jwks.json`) |
 | `list_commodities()` | `GET /v1/commodities` |
-| `get_futures(contract)` | `GET /v1/futures/{ice-brent\|ice-wti\|ice-gasoil}` |
+| `get_futures(contract)` | `GET /v1/futures/{ice-brent\|ice-wti\|ice-gasoil\|nbp-gas\|irish-power}` |
 | `get_futures_curve(contract)` | `GET /v1/futures/{...}/curve` |
 | `compare_prices(commodities)` | Side-by-side latest price comparison |
 | `get_market_overview()` | `GET /v1/prices/all` |
