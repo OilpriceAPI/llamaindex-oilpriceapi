@@ -36,7 +36,15 @@ FUTURES_CONTRACTS = {
     "wti": "ice-wti",
     "ice-gasoil": "ice-gasoil",
     "gasoil": "ice-gasoil",
+    "nbp-gas": "nbp-gas",
+    "nbp": "nbp-gas",
+    "irish-power": "irish-power",
+    "isem": "irish-power",
 }
+
+# Daily settlement curves: the base route returns the whole curve, and there is
+# no /curve route.
+SETTLEMENT_CURVES = {"nbp-gas", "irish-power"}
 
 
 class OilPriceAPIError(RuntimeError):
@@ -475,7 +483,13 @@ class OilPriceAPIToolSpec(BaseToolSpec):
         return data.get("data", data)
 
     def get_futures(self, contract: str = "ice-brent") -> Dict[str, Any]:
-        """Get the latest front-month futures quote for an ICE contract."""
+        """Get the latest front-month futures quote for an ICE contract.
+
+        Args:
+            contract: ice-brent, ice-wti or ice-gasoil. nbp-gas (UK NBP gas,
+                pence per therm) and irish-power (Irish SEM baseload power, EUR
+                per MWh) return the full daily settlement curve instead.
+        """
         slug = FUTURES_CONTRACTS.get(contract.lower().strip())
         if not slug:
             raise OilPriceAPIError(
@@ -486,14 +500,24 @@ class OilPriceAPIToolSpec(BaseToolSpec):
         return data.get("data", data)
 
     def get_futures_curve(self, contract: str = "ice-brent") -> Dict[str, Any]:
-        """Get the full forward futures curve (term structure) for an ICE contract."""
+        """Get the full forward futures curve (term structure) for a contract.
+
+        Args:
+            contract: ice-brent, ice-wti, ice-gasoil, nbp-gas (UK NBP gas, pence
+                per therm) or irish-power (Irish SEM baseload power, EUR per
+                MWh). The last two return daily settlements. Quarters, seasons
+                and years of nbp-gas are averages derived from the months. Irish
+                power is thinly traded, so a settlement may be an exchange
+                estimate.
+        """
         slug = FUTURES_CONTRACTS.get(contract.lower().strip())
         if not slug:
             raise OilPriceAPIError(
                 f"Unknown contract {contract!r}. Valid: "
                 f"{sorted(set(FUTURES_CONTRACTS.values()))}"
             )
-        data = self._get(f"/v1/futures/{slug}/curve")
+        suffix = "" if slug in SETTLEMENT_CURVES else "/curve"
+        data = self._get(f"/v1/futures/{slug}{suffix}")
         return data.get("data", data)
 
     def compare_prices(self, commodities: List[str]) -> Dict[str, Any]:
